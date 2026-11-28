@@ -6,7 +6,7 @@
 - Structured data (star schema): `src/gold-layer-code/structured-data/01_gold_star_schema.sql`
 - Unstructured data (AI-enriched): `src/gold-layer-code/semi-structured-data/01_support_tickets_enriched.sql`, `02_reviews_enriched.sql`
 
-**Document version:** v2 — adds the unstructured-data tables `support_tickets_enriched` and `reviews_enriched` (see §9 Change log).
+**Document version:** v3 — v2 added `support_tickets_enriched` and `reviews_enriched`; v3 adds `support_tickets_enriched.ai_sentiment` (see §9 Change log).
 
 ---
 
@@ -343,10 +343,11 @@ Currently every category is offered everywhere, except **Convertible**, which is
 | 3 | `reservation_id` | NUMBER(38,0) | FK → `fact_reservations.id` | Reservation the ticket refers to. NULL for 66 tickets (the text says "reservation #N/A"). |
 | 4 | `category` | TEXT | | Category assigned by the source support system. |
 | 5 | `ai_category` | TEXT | | Category from `AI_CLASSIFY` on the raw ticket text. One of: Billing Question, Vehicle Issue, General Feedback, Roadside Assistance, Damage Claim, Account Access, Refund Request, Booking Change. |
-| 6 | `channel` | TEXT | | `Email`, `Phone` or `Chat`. |
-| 7 | `status` | TEXT | | `Open`, `In Progress`, `Escalated` or `Resolved`. |
-| 8 | `created_date` | DATE | | Date the ticket was opened. |
-| 9 | `ticket_body` | TEXT | | Ticket text with names, phone numbers and emails replaced by `[NAME]`, `[PHONE_NUMBER]`, `[EMAIL]` (`AI_REDACT`). |
+| 6 | `ai_sentiment` *(v3)* | TEXT | | Overall `AI_SENTIMENT` label on the redacted ticket text, from `SILVER.support_ticket_sentiment`: neutral 174, negative 87, positive 39. |
+| 7 | `channel` | TEXT | | `Email`, `Phone` or `Chat`. |
+| 8 | `status` | TEXT | | `Open`, `In Progress`, `Escalated` or `Resolved`. |
+| 9 | `created_date` | DATE | | Date the ticket was opened. |
+| 10 | `ticket_body` | TEXT | | Ticket text with names, phone numbers and emails replaced by `[NAME]`, `[PHONE_NUMBER]`, `[EMAIL]` (`AI_REDACT`). |
 
 **Business rules and notes**
 - `ai_category` agrees with `category` for 283 of 300 tickets (94%). All 17 differences are "charged twice, please refund" tickets: the source says *Billing Question*, the AI says *Refund Request*.
@@ -508,3 +509,4 @@ WHERE (rating >= 4 AND sentiment = 'negative') OR (rating <= 2 AND sentiment = '
 |---|---|---|
 | v1 | — | Gold star schema for structured data (FleetOps + BookWave): 1 fact, 6 dimensions, 1 bridge. |
 | v2 | 2026-11-11 | Added unstructured data: `support_tickets_enriched` (AI_CLASSIFY, AI_REDACT) and `reviews_enriched` (AI_SENTIMENT, AI_TRANSLATE) through Bronze → Silver → Gold. New ER diagram v2 (v1 archived in `er-diagram-archive/`). Source-code paths updated to the `structured-data/` and `semi-structured-data/` folders. `ticket_body` cast from VARIANT to TEXT. |
+| v3 | 2026-11-27 | `support_tickets_enriched.ai_sentiment` added (AI_SENTIMENT label from new Silver side table `support_ticket_sentiment`; for the Streamlit Ticket Triage panel, plan 06 P2). DT recreated, still SUSPENDED. |
