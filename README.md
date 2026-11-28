@@ -5,6 +5,8 @@ An AI assistant for the operations team of **Avelto Rentals**, a fictional car r
 Cortex AI functions, a Cortex Search RAG over policy documents, a Semantic View for Cortex Analyst,
 a Cortex Agent that combines the two, and a Streamlit in Snowflake app on top.
 
+![Alt text](https://github.com/Salman-Data-AI/snowflake-cortex-rental-operations-ai-agent/blob/ba4131ca0e0ba1e4e7a985e37d5caf573886212f/docs/other-diagrams/Snowflake%20Cortex%20Rental%20AI%20Architecture.png)
+
 The assistant can:
 
 - **Answer policy questions** (cancellation, insurance, roadside help, loyalty, …) from six policy
@@ -39,6 +41,8 @@ results are written up in [`docs/design-knowledge/`](docs/design-knowledge/00_pr
  APP      avelto_ops_app: Streamlit in Snowflake, container runtime, five panels
  EVAL     question sets, eval procedures and per-run results for retrieval and answers
 ```
+
+![Alt text](https://github.com/Salman-Data-AI/snowflake-cortex-rental-operations-ai-agent/blob/ba4131ca0e0ba1e4e7a985e37d5caf573886212f/docs/other-diagrams/End-to-End%20Rental%20Operations%20AI%20Architecture.png)
 
 ### Policy RAG pipeline
 
