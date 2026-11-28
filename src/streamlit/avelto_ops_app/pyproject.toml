@@ -1,0 +1,16 @@
+# Dependency file for the SiS container runtime (uv). Required: the runtime refuses to start
+# without it ("Installing dependencies failed because the pyproject.toml file does not exist").
+# uv always resolves against an index, even for preinstalled packages: the app has
+# ARTIFACT_REPOSITORIES = (snowflake.snowpark.pypi_shared_repository) (Snowflake's PyPI proxy, no EAI).
+# Exact top-level pins (unpinned resolution took 11m 45s via the proxy on 2026-11-27).
+# Do NOT ship a uv.lock: it stores absolute files.pythonhosted.org wheel URLs, which the container
+# cannot reach (DNS error), so the install fails in a retry loop (tested 2026-11-27).
+[project]
+name = "avelto-ops-app"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "streamlit==1.67.0",
+    "snowflake-snowpark-python==1.58.0",
+    "requests",  # direct import (Cortex REST calls); already a transitive dep of the connector
+]
